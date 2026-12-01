@@ -63,7 +63,9 @@ const operatingAssets = computed(() =>
 );
 const allocationAssets = computed(() =>
   activeAssets.value.filter(
-    (asset) => asset.category === 'cash' || asset.category === 'investments',
+    (asset) =>
+      (asset.category === 'cash' && asset.subcategory !== 'wallet') ||
+      asset.category === 'investments',
   ),
 );
 const operatingOptions = computed<ASelectItem[]>(() => [
@@ -306,7 +308,16 @@ async function replaceOperatingAccount(): Promise<void> {
   }
 }
 
-async function addAccount(asset: { id: number; name: string }, input: HTMLInputElement) {
+async function addAccount(
+  asset: { id: number; name: string },
+  input: HTMLInputElement,
+  isWallet = false,
+) {
+  if (isWallet && !form.physicalBalances[asset.id]?.trim()) {
+    input.checked = false;
+    error.value = 'Indica el efectivo contado antes de añadir la hucha.';
+    return;
+  }
   if (
     !window.confirm(
       `${asset.name} pasará a contar en la liquidación con el saldo que tenía en el último cierre. No cambia a dónde se reparte el dinero y no podrá quitarse después. ¿Añadirla?`,
@@ -318,7 +329,12 @@ async function addAccount(asset: { id: number; name: string }, input: HTMLInputE
   saving.value = true;
   error.value = null;
   try {
-    const next = await addSettlementAccount(asset.id);
+    const next = isWallet
+      ? await addSettlementAccount(
+          asset.id,
+          form.physicalBalances[asset.id]?.trim().replace(',', '.'),
+        )
+      : await addSettlementAccount(asset.id);
     hydrate(next);
     emit('changed', next);
   } catch (reason) {
@@ -749,13 +765,15 @@ function requestClose(): void {
               <input
                 type="checkbox"
                 :checked="form.walletAssetIds.includes(asset.id)"
-                :disabled="readOnly"
+                :disabled="saving || (readOnly && !canJoinLate(asset))"
                 @change="
-                  toggleId(
-                    form.walletAssetIds,
-                    asset.id,
-                    ($event.target as HTMLInputElement).checked,
-                  )
+                  readOnly
+                    ? addAccount(asset, $event.target as HTMLInputElement, true)
+                    : toggleId(
+                        form.walletAssetIds,
+                        asset.id,
+                        ($event.target as HTMLInputElement).checked,
+                      )
                 "
               />
               <strong>{{ asset.name }}</strong>
@@ -766,6 +784,10 @@ function requestClose(): void {
                 Saldo contable a {{ walletBalanceDate(asset.id) }}:
                 {{ formattedWalletAmount(asset.id, walletModeledBalance(asset.id)) }}
               </span>
+            </label>
+            <label v-if="readOnly && canJoinLate(asset)" class="mc-settlement-field">
+              <span>Efectivo contado hoy (debe coincidir con el saldo contable)</span>
+              <input v-model="form.physicalBalances[asset.id]" class="input" inputmode="decimal" />
             </label>
             <template v-if="form.walletAssetIds.includes(asset.id) && !walletsShowCurrent">
               <label class="mc-settlement-field">

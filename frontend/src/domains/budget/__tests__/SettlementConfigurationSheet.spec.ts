@@ -294,6 +294,40 @@ describe('SettlementConfigurationSheet', () => {
     confirm.mockRestore();
   });
 
+  it('requires a counted balance before adding a wallet to an active settlement', async () => {
+    const base = await mocks.getConfiguration();
+    const configuration = {
+      ...base,
+      is_enabled: true,
+      joinable_asset_ids: [87],
+      accounts: base.accounts.filter((row: { asset_id: number }) => row.asset_id !== 87),
+    };
+    mocks.getConfiguration.mockResolvedValueOnce(configuration);
+    mocks.addAccount.mockResolvedValue(configuration);
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    mount(SettlementConfigurationSheet, {
+      attachTo: document.body,
+      props: { open: true, year: 2026, month: 8 },
+      global: { stubs: { RouterLink: RouterLinkStub } },
+    });
+    await flushPromises();
+    const label = Array.from(document.body.querySelectorAll('label')).find((row) =>
+      row.textContent?.includes('Efectivo contado hoy'),
+    )!;
+    const balance = label.querySelector('input')!;
+    balance.value = '93,71';
+    balance.dispatchEvent(new Event('input', { bubbles: true }));
+    const wallet = Array.from(
+      document.body.querySelectorAll<HTMLLabelElement>('.mc-settlement-check'),
+    ).find((row) => row.textContent?.includes('Monedero Compartido'))!;
+    const checkbox = wallet.querySelector('input')!;
+    checkbox.checked = true;
+    checkbox.dispatchEvent(new Event('change', { bubbles: true }));
+    await flushPromises();
+    expect(mocks.addAccount).toHaveBeenCalledWith(87, '93.71');
+    confirm.mockRestore();
+  });
+
   it('replaces the operating account of an active settlement after confirming', async () => {
     const base = await mocks.getConfiguration();
     const activeConfiguration = {

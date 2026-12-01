@@ -124,9 +124,13 @@ export async function getBudgetYears(): Promise<number[]> {
   return response.data.years;
 }
 
-export async function addSettlementAccount(assetId: number): Promise<SettlementConfiguration> {
+export async function addSettlementAccount(
+  assetId: number,
+  physicalBalance?: string,
+): Promise<SettlementConfiguration> {
   const response = await coreApi.post<SettlementConfiguration>('/api/budget/settlement/accounts/', {
     asset_id: assetId,
+    ...(physicalBalance === undefined ? {} : { accepted_physical_balance: physicalBalance }),
   });
   return response.data;
 }

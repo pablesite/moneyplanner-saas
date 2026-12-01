@@ -84,6 +84,7 @@ export type OwnershipSettlement = {
   opening_source?: 'activation' | 'previous_close';
   allocations?: SettlementAllocation[];
   economic_balances?: Array<{
+    adjustment?: string;
     member_id: number;
     opening?: string;
     income?: string;

@@ -134,6 +134,7 @@ function buildMemberRows(rows: SettlementMemberRow[], memberById: Map<number, Fa
     ...balance,
     name: memberById.get(balance.member_id)?.name ?? `Miembro ${balance.member_id}`,
     openingNumber: amount(balance.opening),
+    adjustmentNumber: amount(balance.adjustment),
     incomeNumber: amount(balance.income),
     expenseNumber: amount(balance.expense),
     compensationNumber: amount(balance.compensation),

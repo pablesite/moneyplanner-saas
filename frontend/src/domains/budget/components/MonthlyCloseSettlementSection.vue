@@ -221,6 +221,10 @@ function openBlockerMovement(blocker: SettlementPage['blockers'][number]): void 
                   <dt>Gastos</dt>
                   <dd>−{{ formatMoney(member.expenseNumber) }}</dd>
                 </div>
+                <div v-if="member.adjustmentNumber !== 0">
+                  <dt>Ajustes patrimoniales</dt>
+                  <dd>{{ formatSignedMoney(member.adjustmentNumber) }}</dd>
+                </div>
                 <div>
                   <dt>Compensación</dt>
                   <dd>{{ formatSignedMoney(member.compensationNumber) }}</dd>
