@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.65.1](https://github.com/pablesite/moneyplanner-saas/compare/moneyplanner-saas-v0.65.0...moneyplanner-saas-v0.65.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* **budget:** configure late wallets in settlement ([d019bd7](https://github.com/pablesite/moneyplanner-saas/commit/d019bd763b1d300775ba336b06e621168740788d))
+
 ## [0.65.0](https://github.com/pablesite/moneyplanner-saas/compare/moneyplanner-saas-v0.64.1...moneyplanner-saas-v0.65.0) (2026-11-16)
 
 
