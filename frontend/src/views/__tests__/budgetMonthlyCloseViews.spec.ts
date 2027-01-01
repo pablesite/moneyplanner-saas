@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushPromises, mount } from '@vue/test-utils';
 import BudgetView from '../BudgetView.vue';
 import MonthlyCloseView from '../MonthlyCloseView.vue';
+import { ASelect } from '@/domains/ui';
 
 vi.mock('vue-chartjs', () => ({
   Bar: { name: 'BarChartStub', template: '<div data-test="chart-stub" />' },
@@ -399,6 +400,29 @@ describe('Budget & Monthly close views', () => {
     mockBudgetAnnualEntriesPage.annualExpenseEntries.value = [];
     mockBudgetAnnualEntriesPage.openIncomeModal.mockClear();
     mockBudgetAnnualEntriesPage.openExpenseModal.mockClear();
+  });
+
+  it('loads the selected month of a previous year', async () => {
+    configureCoreApi();
+    mockAccountingApi.getMonthlySummary.mockResolvedValue({ data: { months: [] } } as never);
+    mockAccountingApi.getTransactions.mockResolvedValue({ data: [] } as never);
+    const wrapper = mountMonthlyCloseView();
+    await flushPromises();
+
+    const year = wrapper
+      .findAllComponents(ASelect)
+      .find((select) => select.vm.$attrs['aria-label'] === 'Año');
+    const month = wrapper
+      .findAllComponents(ASelect)
+      .find((select) => select.vm.$attrs['aria-label'] === 'Mes');
+    expect(year).toBeDefined();
+    expect(month).toBeDefined();
+    year!.vm.$emit('update:modelValue', String(currentYear - 1));
+    month!.vm.$emit('update:modelValue', '12');
+    await flushPromises();
+
+    expect(mockCoreApiGet).toHaveBeenCalledWith(`/api/budget/monthly-close/${currentYear - 1}/12/`);
+    expect(wrapper.text()).toContain(`FY ${currentYear - 1}`);
   });
 
   it('prioritizes role-aware savings in the monthly close hero', async () => {

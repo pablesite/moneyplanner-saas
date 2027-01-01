@@ -76,6 +76,7 @@ onMounted(() => {
 
 const {
   fiscalYear,
+  fiscalYearOptions,
   ownershipFilter,
   monthLabels,
   selectedExecutionMonth,
@@ -94,6 +95,7 @@ const {
   goToPreviousMonthlyCloseStep,
   goToNextMonthlyCloseStep,
   selectOwnershipFilterOption,
+  selectFiscalYearOption,
   updateSelectedExecutionMonth,
   // Hero
   selectedMonthlyCloseResidual,
@@ -278,6 +280,10 @@ const monthSelectOptions = computed<ASelectItem[]>(() =>
     value: String(i + 1),
     label: `${label} ${fiscalYear.value}`,
   })),
+);
+
+const fiscalYearSelectOptions = computed<ASelectItem[]>(() =>
+  fiscalYearOptions.value.map((year) => ({ value: String(year), label: String(year) })),
 );
 
 const ownershipSelectOptions = computed<ASelectItem[]>(() => [
@@ -521,6 +527,17 @@ async function closeSettlementConfiguration(): Promise<void> {
 
     <section class="mc-read-section" aria-label="Filtros de cierre mensual">
       <div class="context-rail">
+        <label class="context-field mc-control-chip">
+          <span class="sr-only">Año</span>
+          <ASelect
+            class="filter-ctrl"
+            aria-label="Año"
+            :model-value="String(fiscalYear)"
+            :options="fiscalYearSelectOptions"
+            :searchable="false"
+            @update:model-value="(v) => selectFiscalYearOption(Number(v))"
+          />
+        </label>
         <label class="context-field mc-control-chip">
           <span class="sr-only">Mes</span>
           <ASelect
