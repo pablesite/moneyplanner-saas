@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.65.2](https://github.com/pablesite/moneyplanner-saas/compare/moneyplanner-saas-v0.65.1...moneyplanner-saas-v0.65.2) (2027-01-01)
+
+
+### Bug Fixes
+
+* **deps:** update vulnerable production dependencies ([eeffc62](https://github.com/pablesite/moneyplanner-saas/commit/eeffc62c32c50dc675644c02f47c72630aba9fbd))
+* **monthly-close:** allow selecting fiscal year ([a61f2d0](https://github.com/pablesite/moneyplanner-saas/commit/a61f2d0b5e948673595fc68c3e23edbd6f34e06d))
+
 ## [0.65.1](https://github.com/pablesite/moneyplanner-saas/compare/moneyplanner-saas-v0.65.0...moneyplanner-saas-v0.65.1) (2026-12-01)
 
 
